@@ -53,10 +53,13 @@
      private DcMotor leftBackDrive = null;
      private DcMotor rightFrontDrive = null;
      private DcMotor rightBackDrive = null;
-    private DcMotorEx launcherMotor = null;
+    private DcMotorEx launcherMotor1 = null;
+     private DcMotorEx launcherMotor2 = null;
     private Servo launcherServo = null;
+    private Servo servoGait = null;
+    private Servo flwServo = null;
      private DcMotor intake = null;
-
+     private DcMotorEx turrit;
      private double x;
      private double y;
      private double stickthata;
@@ -68,6 +71,7 @@
      private double Vy;
      private double Vx;
      private double Distance;
+
 
 
 
@@ -98,20 +102,30 @@
 
          // Initialize the hardware variables. Note that the strings used here must correspond
          // to the names assigned during the robot configuration step on the DS or RC devices.
+
+
+         //make sure this works while wireing
+
          leftFrontDrive  = hardwareMap.get(DcMotor.class, "FrontLeft");
          leftBackDrive  = hardwareMap.get(DcMotor.class, "BackLeft");
          rightFrontDrive = hardwareMap.get(DcMotor.class, "FrontRight");
          rightBackDrive = hardwareMap.get(DcMotor.class, "BackRight");
          intake = hardwareMap.get(DcMotor.class,"intake_motor");
-         launcherMotor = hardwareMap.get(DcMotorEx.class,"launcher_motor");
+         launcherMotor1 = hardwareMap.get(DcMotorEx.class,"launcher_motor1");
+         launcherMotor2 = hardwareMap.get(DcMotorEx.class,"launcher_motor2");
          launcherServo = hardwareMap.get(Servo.class,"launcher_servo");
+         turrit = hardwareMap.get(DcMotorEx.class,"turrit_moter");
+         servoGait = hardwareMap.get(Servo.class,"servo_gait");
+         flwServo = hardwareMap.get(Servo.class,"flower_intake");
 
          leftFrontDrive.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
          leftBackDrive.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
          rightFrontDrive.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
          rightBackDrive.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-         ////  turretbase.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+          turrit.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
          rightFrontDrive.setDirection(DcMotorSimple.Direction.REVERSE);
+
+
 
 
 
@@ -130,8 +144,26 @@
             {
                 imu.resetYaw();
             }
-             stickthata = Math.atan2( -gamepad1.left_stick_y , gamepad1.left_stick_x );
-             stickmag = Math.hypot( gamepad1.left_stick_x , -gamepad1.left_stick_y);
+
+            if(gamepad1.right_trigger>0.5)
+            {
+                servoGait.setPosition(1);
+            }
+            else
+            {
+                servoGait.setPosition(0);
+            }
+            if (gamepad1.left_bumper)
+            {
+                flwServo.setPosition(1);
+            }
+            else
+            {
+            flwServo.setPosition(0);
+            }
+
+             stickthata = Math.atan2( -gamepad1.left_stick_y , -gamepad1.left_stick_x );
+             stickmag = Math.hypot( -gamepad1.left_stick_x , -gamepad1.left_stick_y);
              feldthata = imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.RADIANS);
 
              x = Math.sin(stickthata+feldthata)*stickmag;
@@ -146,10 +178,11 @@
 
 
 
-             //------------------------------------------------------------------------------------
 
 
-
+             //   turit code, sunny add your code here when your done (use right triger) |
+             //                                                                         \|/
+             //-----------------------------------------------------------------------------------
 
             Distance = 0.5;
 
@@ -165,7 +198,8 @@
 
 
              launcherServo.setPosition(launchAngle);
-             launcherMotor.setVelocity(2800*launchSpeed);
+             launcherMotor1.setVelocity(2800*launchSpeed);
+             launcherMotor2.setVelocity(2800*launchSpeed);
 
 
 
