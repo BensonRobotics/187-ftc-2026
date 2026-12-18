@@ -56,15 +56,16 @@
     private DcMotorEx launcherMotor1 = null;
      private DcMotorEx launcherMotor2 = null;
     private Servo launcherServo = null;
-    private Servo servoGait = null;
+    private Servo servoGate = null;
     private Servo flwServo = null;
-     private DcMotor intake = null;
-     private DcMotorEx turrit;
+     private DcMotor intake1 = null;
+     private DcMotor intake2 = null;
+     private DcMotorEx turret;
      private double x;
      private double y;
-     private double stickthata;
+     private double sticktheta;
      private double stickmag;
-     private double feldthata;
+     private double fieldtheta;
      private double fx;
      private double launchAngle;
      private double launchSpeed;
@@ -110,19 +111,20 @@
          leftBackDrive  = hardwareMap.get(DcMotor.class, "BackLeft");
          rightFrontDrive = hardwareMap.get(DcMotor.class, "FrontRight");
          rightBackDrive = hardwareMap.get(DcMotor.class, "BackRight");
-         intake = hardwareMap.get(DcMotor.class,"intake_motor");
+         intake1 = hardwareMap.get(DcMotor.class,"intake_motor1");
+         intake2 = hardwareMap.get(DcMotor.class,"intake_motor2");
          launcherMotor1 = hardwareMap.get(DcMotorEx.class,"launcher_motor1");
          launcherMotor2 = hardwareMap.get(DcMotorEx.class,"launcher_motor2");
          launcherServo = hardwareMap.get(Servo.class,"launcher_servo");
-         turrit = hardwareMap.get(DcMotorEx.class,"turrit_moter");
-         servoGait = hardwareMap.get(Servo.class,"servo_gait");
+         turret = hardwareMap.get(DcMotorEx.class,"turrit_motor");
+         servoGate = hardwareMap.get(Servo.class,"servo_gate");
          flwServo = hardwareMap.get(Servo.class,"flower_intake");
 
          leftFrontDrive.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
          leftBackDrive.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
          rightFrontDrive.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
          rightBackDrive.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-          turrit.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+          turret.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
          rightFrontDrive.setDirection(DcMotorSimple.Direction.REVERSE);
 
 
@@ -136,7 +138,13 @@
 
              if(gamepad1.a)
              {
-                 intake.setPower(-1);
+                 intake1.setPower(-1);
+                 intake2.setPower(-1);
+             }
+             else
+             {
+                 intake1.setPower(-1);
+                 intake2.setPower(-1);
              }
 
 
@@ -147,12 +155,14 @@
 
             if(gamepad1.right_trigger>0.5)
             {
-                servoGait.setPosition(1);
+                servoGate.setPosition(1);
             }
             else
             {
-                servoGait.setPosition(0);
+                servoGate.setPosition(0);
             }
+
+
             if (gamepad1.left_bumper)
             {
                 flwServo.setPosition(1);
@@ -162,12 +172,12 @@
             flwServo.setPosition(0);
             }
 
-             stickthata = Math.atan2( -gamepad1.left_stick_y , -gamepad1.left_stick_x );
+             sticktheta = Math.atan2( -gamepad1.left_stick_y , -gamepad1.left_stick_x );
              stickmag = Math.hypot( -gamepad1.left_stick_x , -gamepad1.left_stick_y);
-             feldthata = imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.RADIANS);
+             fieldtheta = imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.RADIANS);
 
-             x = Math.sin(stickthata+feldthata)*stickmag;
-             y = Math.cos(stickthata+feldthata)*stickmag;
+             x = Math.sin(sticktheta+fieldtheta)*stickmag;
+             y = Math.cos(sticktheta+fieldtheta)*stickmag;
 
              leftBackDrive.setPower(y -x +gamepad1.right_stick_x);
              rightBackDrive.setPower(y+ x -gamepad1.right_stick_x);
