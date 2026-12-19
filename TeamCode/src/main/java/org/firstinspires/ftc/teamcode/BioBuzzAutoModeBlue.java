@@ -203,6 +203,12 @@ import com.pedropathing.paths.PathChain;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.hardware.Servo;
+import com.qualcomm.robotcore.util.Range;
+
+import java.util.ArrayList;
+import java.util.Map;
+import java.util.Objects;
+import java.util.concurrent.atomic.AtomicInteger;
 
 
 @Autonomous(name = "BioBuzz187 2026 AUTOMODE Blue", group = "Robot")
@@ -213,6 +219,8 @@ public class BioBuzzAutoModeBlue extends OpMode {
     private final Pose endPose1 = new Pose(95,55, Math.toRadians(-90));
     private final Pose path1Control1 = new Pose(38.1221, 32, Math.toRadians(-45));
     private Servo rgbIndicator;
+
+    private Servo turretServo;
     private static final double SOLID_RED  = 0.277; // Diagnostics / Error
     private static final double SOLID_BLUE = 0.63; // Active State
     private boolean BlueTeam = true;
@@ -221,8 +229,18 @@ public class BioBuzzAutoModeBlue extends OpMode {
     private Servo snowPlowServo;
     private int currentState = 0;
 
+    private double latest_camera_correction_x;
+
+    private double increasing_value;
+
+    private AtomicInteger targetedTag = new AtomicInteger();
+
+
     @Override
     public void init() {
+
+        turretServo = hardwareMap.get(Servo.class, "turret_servo");
+
 //        GoBildaPinpointDriver odo = hardwareMap.get(GoBildaPinpointDriver.class, "Odometry");
 //
 //// 1. Set encoder resolution (ticks per mm) or use a preset pod type
@@ -274,12 +292,79 @@ public class BioBuzzAutoModeBlue extends OpMode {
     @Override
     public void start() {
 
+        turretServo.setPosition(0.5);
+
         currentState = 1;
         follower.followPath(path1);
     }
 
     @Override
     public void loop() {
+
+        increasing_value += 0.1;
+
+        Map<Integer, AprilTag187> apriltagsdata = Limelight.GetLatestResults();
+
+        latest_camera_correction_x = 0.5;
+
+
+        ArrayList<Integer> apriltagids;
+
+        //create int array of all apriltag keys
+        int[] keys = apriltagsdata.keySet().stream()
+                .mapToInt(Integer::intValue)
+                .toArray();
+
+        //will be set to true if a
+        boolean targetTagVisible = false;
+
+        for (int key : keys) {
+            telemetry.addData("", key);
+            if (key == targetedTag.get()){
+                targetTagVisible = true;
+            }
+        }
+
+        if (!targetTagVisible) {
+            //make targetedTag able to be overwritten by setting it to zero (none)
+            targetedTag.set(0);
+        }
+
+        //targetedTag.set(34); //only use this if you want to lock on to one forever.
+
+
+
+
+        apriltagsdata.forEach((key, apriltag) -> {
+            double pitchtolerance = 45.0;
+            if ((apriltag.pose.getOrientation().getPitch() < pitchtolerance) && ((targetedTag.get() == apriltag.id) || (targetedTag.get() == 0))) {
+                if (Objects.equals(apriltag.getQuadrant(), "Red Audience") || Objects.equals(apriltag.getQuadrant(), "Red Scoring")) {
+                    if (!BlueTeam) {
+                        targetedTag.set(apriltag.id);
+                        latest_camera_correction_x += 0.002 + apriltag.tx / 360;
+                        telemetry.addData("TX: ", apriltag.tx);
+                    }
+                } else if (Objects.equals(apriltag.getQuadrant(), "Blue Audience") || Objects.equals(apriltag.getQuadrant(), "Blue Scoring")) {
+                    if (BlueTeam) {
+                        targetedTag.set(apriltag.id);
+                        latest_camera_correction_x += 0.002 + apriltag.tx / 360;
+                        telemetry.addData("TX: ", apriltag.tx);
+                    }
+                }
+            }
+        });
+
+        if (targetedTag.get() == 0) {
+            latest_camera_correction_x = 0.5 + Math.sin(increasing_value / 5) / 5;
+        }
+
+
+        latest_camera_correction_x = Range.clip(latest_camera_correction_x, 0.1, 0.9);
+        telemetry.addData("LatestCC", latest_camera_correction_x);
+        turretServo.setPosition(latest_camera_correction_x);
+
+
+
         follower.update();
 
         switch (currentState) {
