@@ -16,6 +16,8 @@ apply plugin: 'com.android.application'
 apply from: '../build.common.gradle'
 apply from: '../build.dependencies.gradle'
 
+
+
 android {
     namespace = 'org.firstinspires.ftc.teamcode'
 
@@ -29,4 +31,5 @@ android {
 
 dependencies {
     implementation project(':FtcRobotController')
+    implementation 'com.pedropathing:ftc:2.1.2'
 }
