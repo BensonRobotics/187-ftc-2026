@@ -68,7 +68,7 @@
      private DcMotor intake1 = null;
      private DcMotor intake2 = null;
      private DcMotorEx turret;
-     private AnalogInput servofeedback;
+     //private AnalogInput servofeedback;
      private double x;
      private double y;
      private double sticktheta;
@@ -108,8 +108,8 @@
          Limelight = new HiveDetector9001(hardwareMap, "limelight");
          // Adjust the orientation parameters to match your robot
          IMU.Parameters parameters = new IMU.Parameters(new RevHubOrientationOnRobot(
-                 RevHubOrientationOnRobot.LogoFacingDirection.LEFT,
-                 RevHubOrientationOnRobot.UsbFacingDirection.FORWARD));
+                 RevHubOrientationOnRobot.LogoFacingDirection.FORWARD,
+                 RevHubOrientationOnRobot.UsbFacingDirection.DOWN));
          // Without this, the REV Hub's orientation is assumed to be logo up / USB forward
          imu.initialize(parameters);
 
@@ -132,9 +132,9 @@
          intake1 = hardwareMap.get(DcMotor.class,"intake_motor1");
          intake2 = hardwareMap.get(DcMotor.class,"intake_motor2");
          launcherMotor1 = hardwareMap.get(DcMotorEx.class,"launcher_motor1");
-         launcherMotor2 = hardwareMap.get(DcMotorEx.class,"launcher_motor2");
+       //  launcherMotor2 = hardwareMap.get(DcMotorEx.class,"launcher_motor2");
          launcherServo = hardwareMap.get(Servo.class,"launcher_servo");
-         turret = hardwareMap.get(DcMotorEx.class,"turrit_motor");
+        // turret = hardwareMap.get(DcMotorEx.class,"turrit_motor");
          servoGate = hardwareMap.get(Servo.class,"servo_gate");
          flwServo = hardwareMap.get(Servo.class,"flower_intake");
          turretServo = hardwareMap.get(Servo.class, "turret_servo");
@@ -144,17 +144,17 @@
          leftBackDrive.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
          rightFrontDrive.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
          rightBackDrive.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-          turret.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-         rightFrontDrive.setDirection(DcMotorSimple.Direction.REVERSE);
+          //turret.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+
         team = true;
 
          AtomicInteger targetedTag = new AtomicInteger(); //This is not to be overwritten every loop unless the tag is not visible to the camera. Prevents robot from switching between tags while aiming at a tag cluster. Congidious
 
 
          //------------------------------------------------------------------------------------
-         servofeedback = hardwareMap.get(AnalogInput.class, "positional_feedback");
+       //  servofeedback = hardwareMap.get(AnalogInput.class, "positional_feedback");
          //(loop):
-         double turret_servo_pos = ((servofeedback.getVoltage() / 3) * 360);
+        // double turret_servo_pos = ((servofeedback.getVoltage() / 3) * 360);
 
 
 
@@ -301,7 +301,7 @@
 
              launcherServo.setPosition(launchAngle);
              launcherMotor1.setVelocity(2800*launchSpeed);
-             launcherMotor2.setVelocity(2800*launchSpeed);
+            // launcherMotor2.setVelocity(2800*launchSpeed);
 
              telemetry.addData("Target: ", targetedTag);
 
