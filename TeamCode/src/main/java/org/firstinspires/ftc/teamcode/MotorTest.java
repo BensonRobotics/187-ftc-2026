@@ -39,17 +39,12 @@ public class MotorTest  extends LinearOpMode{
     rightFrontDrive = hardwareMap.get(DcMotor.class, "FrontRight");
     rightBackDrive = hardwareMap.get(DcMotor.class, "BackRight");
     mode = 1;
+      leftBackDrive.setDirection(DcMotorSimple.Direction.REVERSE);
 
 
       waitForStart();
         while (opModeIsActive()){
-            if(gamepad1.y)
-            {
-                if(mode == 1){mode=2;}else {mode=1;}
-            }
-
-            if(mode==2)
-              {
+            
                  telemetry.addData("mode","drive");
 
                 br = gamepad1.left_stick_y+gamepad1.left_stick_x+gamepad1.right_stick_x;
@@ -57,8 +52,7 @@ public class MotorTest  extends LinearOpMode{
                 fr = gamepad1.left_stick_y+gamepad1.left_stick_x+gamepad1.right_stick_x;
                 fl = gamepad1.left_stick_y+gamepad1.left_stick_x-gamepad1.right_stick_x;
 
-             }
-            else if (mode == 1)
+
              {
                 if (gamepad1.aWasPressed()){
                     if(wheal == 4)

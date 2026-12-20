@@ -84,9 +84,11 @@
      private double increasing_value;
      private boolean team;
      //True is red, false is blue
-
+     private double ofset;
      private double latest_camera_correction_x = 0.5;
      //for apriltag detection, is updated on runopmode()
+     private double timepas;
+     private boolean silent;
 
 
 
@@ -144,6 +146,7 @@
          leftBackDrive.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
          rightFrontDrive.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
          rightBackDrive.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+         leftBackDrive.setDirection(DcMotorSimple.Direction.REVERSE);
           //turret.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
         team = true;
@@ -161,24 +164,35 @@
          //-------------------------------------------------------------------------------------
 
 
+        silent =true;
+       ofset = turretServo.getPosition();
 
          waitForStart();
 
-         turretServo.setPosition(0.5);
-
-         while (opModeIsActive()){
-
-             if(gamepad1.a)
+         if(gamepad1.yWasPressed()){
+             if(silent)
              {
-                 intake1.setPower(-1);
-                 intake2.setPower(-1);
+                 silent = false;
              }
              else
              {
-                 intake1.setPower(1);
-                 intake2.setPower(1);
+                 silent = true;
              }
 
+         }
+
+
+         while (opModeIsActive()){
+            if(!silent)
+            {
+                if (gamepad1.a) {
+                    intake1.setPower(-1);
+                    intake2.setPower(-1);
+                } else {
+                    intake1.setPower(1);
+                    intake2.setPower(1);
+                }
+            }
 
             if(gamepad1.x)
             {
@@ -206,7 +220,7 @@
 
              sticktheta = Math.atan2( -gamepad1.left_stick_y , -gamepad1.left_stick_x );
              stickmag = Math.hypot( -gamepad1.left_stick_x , -gamepad1.left_stick_y);
-             fieldtheta = imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.RADIANS);
+             fieldtheta = imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.RADIANS)+Math.PI/2;
 
              x = Math.sin(sticktheta+fieldtheta)*stickmag;
              y = Math.cos(sticktheta+fieldtheta)*stickmag;
@@ -248,13 +262,13 @@
                          if (team) {
                              targetedTag.set(apriltag.id);
                              // TODO Probably too big
-                             latest_camera_correction_x += 0.002 + apriltag.tx / 360;
+                             latest_camera_correction_x += apriltag.tx / 360;
                              telemetry.addData("TX: ", apriltag.tx);
                          }
                      } else if (Objects.equals(apriltag.getQuadrant(), "Blue Audience") || Objects.equals(apriltag.getQuadrant(), "Blue Scoring")) {
                          if (!team) {
                              targetedTag.set(apriltag.id);
-                             latest_camera_correction_x += 0.002 + apriltag.tx / 360;
+                             latest_camera_correction_x +=  apriltag.tx / 360;
                              telemetry.addData("TX: ", apriltag.tx);
                          }
                      }
@@ -262,23 +276,25 @@
              });
 
              // TODO Put this back in... its the hunting
-//             if (targetedTag.get() == 0) {
-//                 latest_camera_correction_x = 0.5 + Math.sin(increasing_value / 5) / 5;
-//             }
+             if (targetedTag.get() == 0) {
+                if((increasing_value-timepas)>5 ){
+                     latest_camera_correction_x =  ofset;
+                }
+             }else {
+                 timepas = increasing_value;
+             }
 
              // TODO Fix limits so cords aren't ripped off.
-             latest_camera_correction_x = Range.clip(latest_camera_correction_x, 0.1, 0.9);
+             latest_camera_correction_x = Range.clip(latest_camera_correction_x, 0, 0.2);
              telemetry.addData("LatestCC", latest_camera_correction_x);
              turretServo.setPosition(latest_camera_correction_x);
 
 //             stickmag = Math.hypot( -gamepad1.left_stick_x , -gamepad1.left_stick_y);
 //             feldthata = imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.RADIANS);
-
-//             x = Math.sin(stickthata+feldthata+Math.PI/2)*stickmag;
-//             y = Math.cos(stickthata+feldthata+Math.PI/2)*stickmag;
+;
 
              leftBackDrive.setPower(y -x + gamepad1.right_stick_x);
-             rightBackDrive.setPower(-(y+ x - gamepad1.right_stick_x));
+             rightBackDrive.setPower((y+ x - gamepad1.right_stick_x));
              leftFrontDrive.setPower(y+x +gamepad1.right_stick_x);
              rightFrontDrive.setPower(y -x -gamepad1.right_stick_x);
 
@@ -300,12 +316,17 @@
              launchSpeed = ((60*Math.sqrt(Math.pow(1.1,2)+Math.pow(Distance,2))/Math.PI*0.048)/6000)+0.53;
 
              launcherServo.setPosition(launchAngle);
-             launcherMotor1.setVelocity(2800*launchSpeed);
+
+
+             if(!silent){ launcherMotor1.setVelocity(2800*launchSpeed);}
+
             // launcherMotor2.setVelocity(2800*launchSpeed);
 
              telemetry.addData("Target: ", targetedTag);
+             telemetry.addData("ofset",ofset);
 
              telemetry.update();
+
 
          }
      }}
